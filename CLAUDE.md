@@ -16,7 +16,7 @@ python -m imgtools resize --help
 ```
 
 - 互換用の入口として `python tools ...`（リポジトリ直下の `tools/__main__.py`）も残っている。
-- `bash scripts/create_bashscripts.sh` は `$HOME/.local/bin/imgtools.sh` を生成する。中身はプロジェクトの `.venv/bin/python -m imgtools` を `PYTHONPATH` 付きで呼ぶランチャー。
+- `bash scripts/create_bashscripts.sh` は `$HOME/.local/bin/imgtools.sh` を生成する。中身はプロジェクトの `.venv/bin/python -m imgtools` を `PYTHONPATH` 付きで呼ぶランチャー。同時に `.venv/bin/register-python-argcomplete imgtools.sh` で bash 補完スクリプトを `~/.local/share/bash-completion/completions/imgtools.sh` に作る。補完は argcomplete による動的補完で、各 CLI 入口（`imgtools/__main__.py`、`tools/__main__.py`、`imgtools/tools/__main__.py`）が `parse_args()` 直前に `imgtools.completion.autocomplete(parser)` を呼ぶ。引数の completer（ディレクトリ/ファイル/候補なし）は `completion.py` が引数名から推測して設定するので、引数を変えても再生成は不要。
 - テストスイート・リンター設定は存在しない。動作確認は実際に CLI を走らせて行う。`playgrounds/` は性能計測用の使い捨てスクリプト、`imgtools/_test/` は実験コード。
 
 ## アーキテクチャ

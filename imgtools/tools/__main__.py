@@ -124,4 +124,6 @@ if __name__ == "__main__":
         description=__doc__, 
         formatter_class=RawTextHelpFormatter)
     parser = add_arguments(parser)
+    from imgtools.completion import autocomplete
+    autocomplete(parser)
     main(**vars(parser.parse_args()))
