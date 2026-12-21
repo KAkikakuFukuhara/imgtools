@@ -21,14 +21,12 @@ python -m imgtools resize --help
 
 ## アーキテクチャ
 
-- **ディスパッチ**: `imgtools/__main__.py` と `tools/__main__.py` はどちらも薄いラッパーで、実体は `imgtools/tools/__main__.py` の `add_arguments()` / `main()`。ここで argparse のサブパーサーを登録し、`set_defaults(handler=<module>.main)` で各モジュールの `main` を紐づける。`main()` は `handler` を取り出して残りの引数を `**kwargs` で渡す（サブコマンド未指定ならヘルプ表示）。
-- **サブコマンドモジュールの規約**（`imgtools/tools/*.py`）: 各モジュールは
-  - モジュール docstring（サブコマンドの help として使われる）
-  - `add_arguments(parser) -> parser`
-  - `main(*args, **kwargs)`（argparse の値を kwargs で受け取る）
-  - 単体実行用の `if __name__ == "__main__":` ブロック
-  を持つ。サブコマンド名はモジュール名と一致しないことがある（例: `makeMP4` → `cvt_img2mp4`、`count_resolution` → `count_img_size`、`imshow` → `imshow_addweighted`、`diff` → `rgb_diff`）。
-- **新しいサブコマンドを追加する手順**: `imgtools/tools/` にモジュールを作り、`imgtools/tools/__main__.py` に `add_<name>()` 関数を追加して `add_arguments()` から呼ぶ（モジュールの import は関数内で遅延 import するのが既存の流儀）。README のサブコマンド表も更新する。
+- **ディスパッチ**: `imgtools/__main__.py` と `tools/__main__.py` はどちらも薄いラッパーで、実体は `imgtools/tools/__main__.py` の `add_arguments()` / `main()`。ここで `_add_subcommand()` により引数定義モジュール（`imgtools/tools/cli/<module>.py`）だけを import してサブパーサーを登録し、`handler` には処理モジュールを実行時に import して `main` を呼ぶラッパー（`_lazy_main`）を設定する。`main()` は `handler` を取り出して残りの引数を `**kwargs` で渡す（サブコマンド未指定ならヘルプ表示）。
+- **引数定義と処理の分離**（Tab 補完の高速化のため）: 各サブコマンドは
+  - `imgtools/tools/cli/<module>.py` — モジュール docstring（サブコマンドの help として使われる）と `add_arguments(parser) -> parser`。**argparse 以外（cv2, numpy, tqdm, PIL, magic など）を import してはいけない**。補完時はここだけが読み込まれ、重い import があると補完が遅くなる（現状 約 50 ms、cv2 を読むと約 220 ms）。
+  - `imgtools/tools/<module>.py` — 処理本体。`from imgtools.tools.cli.<module> import add_arguments` で引数定義を再利用し、`main(*args, **kwargs)`（argparse の値を kwargs で受け取る）と単体実行用の `if __name__ == "__main__":` ブロックを持つ。
+  サブコマンド名はモジュール名と一致しないことがある（例: `makeMP4` → `cvt_img2mp4`、`count_resolution` → `count_img_size`、`imshow` → `imshow_addweighted`、`diff` → `rgb_diff`）。
+- **新しいサブコマンドを追加する手順**: `imgtools/tools/cli/<module>.py`（引数定義）と `imgtools/tools/<module>.py`（処理）を作り、`imgtools/tools/__main__.py` に `add_<name>()` 関数（`from .cli import <module> as cli` → `_add_subcommand(subparser, "<name>", cli, "<module>")`）を追加して `add_arguments()` から呼ぶ。README のサブコマンド表も更新する。
 - **共通ヘルパー**（`imgtools/` 直下）:
   - `path_functions.search_img_paths(dir, suffixes)` — 入力ディレクトリ直下（非再帰）の画像を大文字拡張子も含めて検索しソートして返す。見つからなければ assert で失敗。
   - `utils` — `check_is_valid_dir` などの assert ベースの検証関数と、引数一覧を表示する `show_kwargs`。

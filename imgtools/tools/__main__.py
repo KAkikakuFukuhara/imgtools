@@ -31,92 +31,79 @@ def main(*args, **kwargs):
         parser.print_help()
 
 
-def add_makeMP4(subparser:_SubParsersAction):
-    from . import cvt_img2mp4
+def _add_subcommand(subparser:_SubParsersAction, name:str, cli_module, module_name:str):
+    """サブコマンドを登録する
+
+    引数定義（cli_module）だけを import し、処理モジュールは実行時に import する。
+    これにより Tab 補完時に cv2 などの重いモジュールを読み込まずに済む。
+    """
     parser: ArgumentParser = subparser.add_parser(
-        "makeMP4", help=cvt_img2mp4.__doc__, formatter_class=RawTextHelpFormatter)
-    parser: ArgumentParser = cvt_img2mp4.add_arguments(parser)
-    parser.set_defaults(handler=cvt_img2mp4.main)
+        name, help=cli_module.__doc__, formatter_class=RawTextHelpFormatter)
+    parser = cli_module.add_arguments(parser)
+    parser.set_defaults(handler=_lazy_main(module_name))
+
+
+def _lazy_main(module_name:str):
+    def handler(*args, **kwargs):
+        from importlib import import_module
+        module = import_module(f"{__package__}.{module_name}")
+        return module.main(*args, **kwargs)
+    return handler
+
+
+def add_makeMP4(subparser:_SubParsersAction):
+    from .cli import cvt_img2mp4 as cli
+    _add_subcommand(subparser, "makeMP4", cli, "cvt_img2mp4")
 
 
 def add_count_resolution(subparser:_SubParsersAction):
-    from . import count_img_size
-    parser: ArgumentParser = subparser.add_parser(
-        "count_resolution", help=count_img_size.__doc__, formatter_class=RawTextHelpFormatter)
-    parser: ArgumentParser = count_img_size.add_arguments(parser)
-    parser.set_defaults(handler=count_img_size.main)
+    from .cli import count_img_size as cli
+    _add_subcommand(subparser, "count_resolution", cli, "count_img_size")
 
 
 def add_resize(subparser:_SubParsersAction):
-    from . import resize
-    parser: ArgumentParser = subparser.add_parser(
-        "resize", help=resize.__doc__, formatter_class=RawTextHelpFormatter)
-    parser: ArgumentParser = resize.add_arguments(parser)
-    parser.set_defaults(handler=resize.main)
+    from .cli import resize as cli
+    _add_subcommand(subparser, "resize", cli, "resize")
 
 
 def add_rotate(subparser:_SubParsersAction):
-    from . import rotate
-    parser: ArgumentParser = subparser.add_parser(
-        "rotate", help=rotate.__doc__, formatter_class=RawTextHelpFormatter)
-    parser: ArgumentParser = rotate.add_arguments(parser)
-    parser.set_defaults(handler=rotate.main)
+    from .cli import rotate as cli
+    _add_subcommand(subparser, "rotate", cli, "rotate")
 
 
 def add_concat(subparser:_SubParsersAction):
-    from . import concat
-    parser: ArgumentParser = subparser.add_parser(
-        "concat", help=concat.__doc__, formatter_class=RawTextHelpFormatter)
-    parser: ArgumentParser =concat.add_arguments(parser)
-    parser.set_defaults(handler=concat.main)
+    from .cli import concat as cli
+    _add_subcommand(subparser, "concat", cli, "concat")
 
 
 def add_png2jpg(subparser:_SubParsersAction):
-    from . import png2jpg
-    parser: ArgumentParser = subparser.add_parser(
-        "png2jpg", help=png2jpg.__doc__, formatter_class=RawTextHelpFormatter)
-    parser: ArgumentParser = png2jpg.add_arguments(parser)
-    parser.set_defaults(handler=png2jpg.main)
+    from .cli import png2jpg as cli
+    _add_subcommand(subparser, "png2jpg", cli, "png2jpg")
 
 
 def add_rgb2gray(subparser:_SubParsersAction):
-    from . import cvt_rgb2gray
-    parser: ArgumentParser = subparser.add_parser(
-        "rgb2gray", help=cvt_rgb2gray.__doc__, formatter_class=RawTextHelpFormatter)
-    parser: ArgumentParser = cvt_rgb2gray.add_arguments(parser)
-    parser.set_defaults(handler=cvt_rgb2gray.main)
+    from .cli import cvt_rgb2gray as cli
+    _add_subcommand(subparser, "rgb2gray", cli, "cvt_rgb2gray")
 
 
 def add_imshow(subparser:_SubParsersAction):
-    from . import imshow_addweighted
-    parser: ArgumentParser = subparser.add_parser(
-        "imshow", help=imshow_addweighted.__doc__, formatter_class=RawTextHelpFormatter)
-    parser: ArgumentParser = imshow_addweighted.add_arguments(parser)
-    parser.set_defaults(handler=imshow_addweighted.main)
+    from .cli import imshow_addweighted as cli
+    _add_subcommand(subparser, "imshow", cli, "imshow_addweighted")
 
 
 def add_diff(subparser:_SubParsersAction):
-    from . import rgb_diff
-    parser: ArgumentParser = subparser.add_parser(
-        "diff", help=rgb_diff.__doc__, formatter_class=RawTextHelpFormatter)
-    parser: ArgumentParser = rgb_diff.add_arguments(parser)
-    parser.set_defaults(handler=rgb_diff.main)
+    from .cli import rgb_diff as cli
+    _add_subcommand(subparser, "diff", cli, "rgb_diff")
 
 
 def add_mp4_to_gif(subparser:_SubParsersAction):
-    from . import mp4_to_gif
-    parser: ArgumentParser = subparser.add_parser(
-        "mp4_to_gif", help=mp4_to_gif.__doc__, formatter_class=RawTextHelpFormatter)
-    parser: ArgumentParser = mp4_to_gif.add_arguments(parser)
-    parser.set_defaults(handler=mp4_to_gif.main)
+    from .cli import mp4_to_gif as cli
+    _add_subcommand(subparser, "mp4_to_gif", cli, "mp4_to_gif")
 
 
 def add_get_frames(subparser:_SubParsersAction):
-    from . import get_frames
-    parser: ArgumentParser = subparser.add_parser(
-        "get_frames", help=get_frames.__doc__, formatter_class=RawTextHelpFormatter)
-    parser: ArgumentParser = get_frames.add_arguments(parser)
-    parser.set_defaults(handler=get_frames.main)
+    from .cli import get_frames as cli
+    _add_subcommand(subparser, "get_frames", cli, "get_frames")
 
 
 if __name__ == "__main__":

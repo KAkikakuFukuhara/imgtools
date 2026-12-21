@@ -9,15 +9,10 @@ import cv2
 import numpy as np
 
 from imgtools import path_functions
+from imgtools.tools.cli.rgb_diff import add_arguments
 
 
 DEFAULT_IMG_SHAPE = (270, 480, 3)
-
-
-def add_arguments(parser: ArgumentParser) -> ArgumentParser:
-    parser.add_argument("-d", "--debug", action="store_true", help="debug mode")
-    parser.add_argument("--imgdir", type=str, default="NONE", help="imgdir")
-    return parser
 
 
 def main(*args, **kwargs):
