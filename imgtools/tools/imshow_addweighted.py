@@ -7,22 +7,13 @@ from typing import Optional, Dict, Tuple
 
 import numpy as np
 import cv2
+from imgtools.tools.cli.imshow_addweighted import add_arguments
 
 
 PathPair = Tuple[Optional[Path], Optional[Path]]
 
 is_convert_alpha: bool = False
 DEFAULT_IMG_SHAPE = (720, 1280, 3)
-
-
-def add_arguments(parser: ArgumentParser) -> ArgumentParser:
-    parser.add_argument("--debug", action="store_true", help="debug mode")
-    parser.add_argument("--img_dir1", type=str, default='NONE', help="img dir1")
-    parser.add_argument("--img_dir2", type=str, default="NONE", help="img_dir2")
-    parser.add_argument("-e", "--embedding", action="store_true",
-        help="Embedding Flag. "
-        + "Embedding mean that if img dir2 background is black, use img dir1 img use backgounrd")
-    return parser
 
 
 def main(*args, **kwargs):

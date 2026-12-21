@@ -9,11 +9,7 @@ import numpy as np
 import tqdm
 
 from imgtools import path_functions
-
-
-def add_arguments(parser: ArgumentParser) -> ArgumentParser:
-    parser.add_argument("img", type=str, help="img path")
-    return parser
+from imgtools.tools.cli.cvt_rgb2gray import add_arguments
 
 
 def main(*args, **kwargs):

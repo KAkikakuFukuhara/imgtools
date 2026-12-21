@@ -12,11 +12,7 @@ import cv2
 from imgtools import path_functions
 from imgtools import utils
 from imgtools import info_getter
-
-
-def add_arguments(parser: ArgumentParser) -> ArgumentParser:
-    parser.add_argument("img_dir", type=str, help="target dir include imgs")
-    return parser
+from imgtools.tools.cli.count_img_size import add_arguments
 
 
 def main(*args, **kwargs):

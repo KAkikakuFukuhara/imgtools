@@ -14,7 +14,7 @@ Python と OpenCV を使った、画像・動画処理用のコマンドライ�
 ## 1. 必要環境
 
 - Python 3.8〜3.10
-- 依存パッケージは `pyproject.toml` に記載（OpenCV、Pillow、Matplotlib、tqdm、python-magic）
+- 依存パッケージは `pyproject.toml` に記載（OpenCV、Pillow、Matplotlib、tqdm、python-magic、argcomplete）
 
 ## 2. インストール
 
@@ -41,6 +41,8 @@ bash scripts/create_bashscripts.sh
 ```
 
 スクリプトは `$HOME/.local/bin/imgtools.sh` を作成します。`$HOME/.local/bin` が `PATH` に含まれていない場合は追加してください（例：`export PATH="$HOME/.local/bin:$PATH"`）。作成したランチャーはプロジェクト内の `.venv/bin/python` を使うため、先に上記のインストールを済ませてください。
+
+同時に Tab 補完スクリプトを `~/.local/share/bash-completion/completions/imgtools.sh` に作成します（[argcomplete](https://github.com/kislyuk/argcomplete) と bash-completion を使用。Ubuntu では bash-completion は通常 `~/.bashrc` で有効になっています）。新しいシェルを開くと、`imgtools.sh <Tab>` でサブコマンド、`imgtools.sh resize --<Tab>` でオプション、`--rotate <Tab>` で選択肢、パス引数でファイル・ディレクトリが補完されます。候補は argparse の定義から実行時に作られるため、サブコマンドやオプションを追加・変更してもスクリプトの再作成は不要です。
 
 ## 3. コマンド
 
