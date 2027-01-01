@@ -1,4 +1,4 @@
-''' 画像を合成する
+''' 画像を連結する
 '''
 from __future__ import annotations
 from argparse import ArgumentParser, RawTextHelpFormatter
